@@ -1,0 +1,438 @@
+---
+title: "Relaciones entre especies: competencia, depredación y mutualismo"
+author: "Carlos Iván Espinosa"
+date: last-modified
+date-format: "DD/MM/YYYY"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    theme: cosmo
+    fig-cap-location: bottom
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## 1. Una pregunta 
+En la hoya de Loja, *Cedrela montana* y *Alnus acuminata* (aliso) crecen en los mismos fragmentos de bosque montano. Ambas son especies nativas, pero sus abundancias varían entre fragmentos: en algunos domina el cedro, en otros domina el aliso, y en otros coexisten.
+
+**Pregunta:** ¿por qué en algunos fragmentos domina una especie y en otros la otra? ¿Compiten por los mismos recursos? ¿O hay otros factores que determinan quién gana?
+
+A primera vista, si dos especies compiten por luz y nutrientes, la mejor competidora debería desplazar a la otra. Pero en la naturaleza, muchas especies coexisten a pesar de competir. En esta lectura veremos los **tipos de relaciones entre especies**, cómo se clasifican según su efecto y qué modelos usamos para entenderlas.
+
+## 2. ¿Qué son las relaciones entre especies?
+
+Las **relaciones interespecíficas** son las interacciones entre individuos de distintas especies que comparten un mismo espacio. Se clasifican según el **efecto** que cada especie tiene sobre la otra:
+
+| Tipo de relación | Especie A | Especie B | Ejemplo local |
+|---|---|---|---|
+| **Competencia** | – | – | *Cedrela* y *Alnus* compitiendo por luz |
+| **Depredación** | + | – | Puma depredando venados en el Podocarpus |
+| **Herbivoría** | + | – | Insectos comiendo hojas de *Croton* |
+| **Parasitismo** | + | – | Muérdago parasitando árboles |
+| **Mutualismo** | + | + | Colibríes polinizando flores |
+| **Comensalismo** | + | 0 | Aves nidificando en árboles |
+| **Amensalismo** | – | 0 | Plantas grandes impidiendo el crecimiento de pequeñas |
+
+::: {.callout-note}
+## Los signos
+- **+** = la especie se beneficia
+- **–** = la especie se perjudica
+- **0** = la especie no se ve afectada
+
+Las relaciones **antagonistas** (+,–) incluyen competencia, depredación, herbivoría y parasitismo. Las relaciones **mutualistas** (+,+) incluyen la polinización y la dispersión de semillas.
+:::
+
+## 3. Competencia
+
+### 3.1 ¿Qué es la competencia?
+
+La **competencia** es una interacción en la que dos o más individuos (de la misma o de distintas especies) compiten por un recurso limitado: luz, agua, nutrientes, espacio, alimento.
+
+Se distinguen dos tipos:
+
+- **Competencia intraespecífica:** entre individuos de la misma especie.
+- **Competencia interespecífica:** entre individuos de distintas especies.
+
+**Ejemplo local:** en los fragmentos de bosque de la hoya de Loja, *Cedrela montana* y *Alnus acuminata* compiten por luz y nutrientes. Los individuos más altos capturan más luz, lo que reduce el crecimiento de los más pequeños.
+
+### 3.2 El principio de Gause
+
+El **principio de Gause** (o principio de exclusión competitiva) establece que **dos especies que compiten por el mismo recurso, en el mismo lugar y al mismo tiempo, no pueden coexistir indefinidamente**. Una de las dos acabará desplazando a la otra.
+
+**Experimento clásico:** Gause (1934) cultivó dos especies de *Paramecium* en el mismo medio con bacterias como alimento. En un primer experimento, *P. aurelia* desplazó a *P. caudatum* hasta la extinción en pocos días. En un segundo experimento, *P. caudatum* y *P. bursaria* **sí coexistieron**, pero no porque hubiera distintos recursos, sino porque **usaban el mismo recurso en distintos microhábitats**: *P. bursaria* se alimentaba de bacterias en el fondo del tubo, mientras que *P. caudatum* las capturaba suspendidas en la columna de agua. Es decir, la coexistencia fue posible gracias a la **partición del recurso en el espacio**.
+
+::: {.callout-note}
+## La exclusión competitiva no siempre es total
+En la naturaleza, la competencia rara vez lleva a la exclusión total. Las especies pueden coexistir si:
+- Usan el recurso en distintos momentos (por ejemplo, distintas estaciones).
+- Usan distintas partes del recurso o distintos microhábitats (como en el caso de *P. caudatum* y *P. bursaria*).
+- Están sujetas a perturbaciones que impiden que una domine.
+- Tienen depredadores que mantienen sus poblaciones bajas.
+:::
+
+### 3.2.1 Un ejemplo local: partición temporal de recursos en abejas meliponas
+
+El principio de Gause dice que dos especies que compiten por el mismo recurso no pueden coexistir indefinidamente. Pero en la naturaleza, muchas especies **sí coexisten** porque **particionan el recurso** en el tiempo, en el espacio o en el tipo de recurso.
+
+Un ejemplo local viene de un estudio con dos especies de abejas meliponas (*Melipona mimetica* y *Scaptotrigona* sp.) en el sur de Ecuador. La **Figura 1** muestra un análisis de escalamiento multidimensional no métrico (nMDS) que compara la composición de polen recolectado por las dos especies a lo largo del año. Cada punto representa una muestra de polen, los colores indican el sitio de muestreo, y las elipses agrupan las muestras de cada especie.
+
+
+![Figura 1. nMDS de la composición de polen recolectado por dos especies de meliponas (*M. mimetica* y *Scaptotrigona* sp.) en distintas estaciones del año. Las elipses agrupan las muestras de cada especie; los colores indican el sitio de muestreo. El estrés del ajuste se indica en cada panel.](Melipona.png){#fig-meliponas width="100%"}
+
+**¿Qué muestra la figura?**
+
+- En **junio** (inicio de la estación seca), las elipses se **superponen mucho**. El análisis estadístico (PERMANOVA) confirma que no hay diferencias significativas en la composición de polen entre las dos especies (p = 0.592).
+- En **agosto** (seca), **octubre** (fin de la seca) y **diciembre** (inicio de las lluvias), las elipses se **separan**. El PERMANOVA confirma diferencias significativas en esos meses (p = 0.001 en los tres).
+- En **mayo** (lluvias), las elipses vuelven a superponerse, y el PERMANOVA no detecta diferencias significativas (p = 0.066).
+
+**¿Qué nos dice esto sobre la coexistencia?**
+
+Las dos especies de meliponas **particionan el recurso en el tiempo**. Durante los períodos de escasez (agosto–diciembre), cada especie usa un conjunto distinto de plantas, lo que reduce la competencia. Durante los períodos de transición o abundancia (junio, mayo), ambas especies pueden usar recursos similares porque hay suficiente para las dos.
+
+Este patrón es consistente con la **hipótesis de partición de nicho**: las especies coexisten porque no compiten por exactamente los mismos recursos, en el mismo lugar, al mismo tiempo. La partición puede ser **temporal** (como en este caso), **espacial** (distintos microhábitats) o **trófica** (distintos tipos de recursos).
+
+::: {.callout-tip}
+## Paso 1b para el estudiante
+Con la figura anterior, respondan:
+1. ¿En qué estaciones las elipses se superponen más? ¿Qué significa eso ecológicamente?
+2. ¿En qué estaciones se separan? ¿Qué significa eso?
+3. ¿Cómo se relaciona este patrón con el principio de Gause y con la partición de nicho?
+4. ¿Por qué crees que la separación ocurre también en diciembre, que es el inicio de las lluvias?
+:::
+
+### 3.3 Modelo de competencia de Lotka-Volterra
+
+El modelo de competencia de Lotka-Volterra describe cómo cambian dos poblaciones que compiten:
+
+$$\frac{dN_1}{dt} = r_1 N_1 \left(1 - \frac{N_1 + \alpha_{12} N_2}{K_1}\right)$$
+$$\frac{dN_2}{dt} = r_2 N_2 \left(1 - \frac{N_2 + \alpha_{21} N_1}{K_2}\right)$$
+
+Donde:
+
+- $N_1, N_2$ = tamaños de las dos poblaciones.
+- $r_1, r_2$ = tasas intrínsecas de crecimiento.
+- $K_1, K_2$ = capacidades de carga.
+- $\alpha_{12}$ = efecto de la especie 2 sobre la especie 1.
+- $\alpha_{21}$ = efecto de la especie 1 sobre la especie 2.
+
+**Interpretación de los coeficientes:**
+
+- Si $\alpha_{12}$ es pequeño, la especie 2 afecta poco a la especie 1.
+- Si $\alpha_{12} = 1$, la especie 2 afecta a la especie 1 tanto como un individuo de la propia especie 1.
+- Si $\alpha_{12} > 1$, la especie 2 afecta más a la especie 1 que sus propios individuos.
+
+**Los resultados posibles** dependen de si cada especie puede invadir cuando la otra está en su capacidad de carga:
+
+- **Especie 1 invade** si $K_1 > \alpha_{12} K_2$
+- **Especie 2 invade** si $K_2 > \alpha_{21} K_1$
+
+| Caso | Especie 1 invade | Especie 2 invade | Resultado |
+|---|---|---|---|
+| **Coexistencia** | $K_1 > \alpha_{12} K_2$ | $K_2 > \alpha_{21} K_1$ | Ambas persisten |
+| **Especie 1 gana** | $K_1 > \alpha_{12} K_2$ | $K_2 < \alpha_{21} K_1$ | Especie 2 se extingue |
+| **Especie 2 gana** | $K_1 < \alpha_{12} K_2$ | $K_2 > \alpha_{21} K_1$ | Especie 1 se extingue |
+| **Bistabilidad** | $K_1 < \alpha_{12} K_2$ | $K_2 < \alpha_{21} K_1$ | Depende de las condiciones iniciales |
+
+**Ejemplo numérico de los tres primeros casos:**
+
+| Caso | $K_1$ | $K_2$ | $\alpha_{12}$ | $\alpha_{21}$ | Verificación | Predicción |
+|---|---|---|---|---|---|---|
+| Coexistencia | 200 | 150 | 0,3 | 0,4 | $200 > 0.3 \times 150$ y $150 > 0.4 \times 200$ | Ambas persisten |
+| Especie 1 gana | 300 | 100 | 0,5 | 1,5 | $300 > 0.5 \times 100$ y $100 < 1.5 \times 300$ | Especie 2 se extingue |
+| Especie 2 gana | 100 | 300 | 1,5 | 0,5 | $100 < 1.5 \times 300$ y $300 > 0.5 \times 100$ | Especie 1 se extingue |
+
+::: {.callout-note}
+## ¿Y el cuarto caso?
+Cuando **ninguna** de las dos especies puede invadir cuando la otra está en su capacidad de carga (bistabilidad), el resultado depende de las condiciones iniciales: la especie que empiece con mayor abundancia tiende a ganar. Esto se conoce como **control del fundador**.
+:::
+
+**Densidades de equilibrio en el caso de coexistencia:**
+
+$$N_1^* = \frac{K_1 - \alpha_{12}K_2}{1 - \alpha_{12}\alpha_{21}}, \quad N_2^* = \frac{K_2 - \alpha_{21}K_1}{1 - \alpha_{12}\alpha_{21}}$$
+
+Con los valores del ejemplo: $N_1^* \approx 176$ y $N_2^* \approx 80$.
+
+```{r, echo=FALSE, fig.align='center', out.width='95%', fig.height=4}
+comp <- function(r1, r2, K1, K2, a12, a21, N1_0, N2_0, t, dt = 0.01) {
+  steps <- ceiling(t/dt)
+  N1 <- numeric(steps); N2 <- numeric(steps)
+  N1[1] <- N1_0; N2[1] <- N2_0
+  for (i in 1:(steps-1)) {
+    dN1 <- r1 * N1[i] * (1 - (N1[i] + a12 * N2[i]) / K1) * dt
+    dN2 <- r2 * N2[i] * (1 - (N2[i] + a21 * N1[i]) / K2) * dt
+    N1[i+1] <- max(0, N1[i] + dN1)
+    N2[i+1] <- max(0, N2[i] + dN2)
+  }
+  data.frame(t = seq(0, t, length.out = steps), N1 = N1, N2 = N2)
+}
+
+sim1 <- comp(0.3, 0.3, 200, 150, 0.3, 0.4, 10, 10, 100)
+sim2 <- comp(0.3, 0.3, 300, 100, 0.5, 1.5, 10, 10, 100)
+sim3 <- comp(0.3, 0.3, 100, 300, 1.5, 0.5, 10, 10, 100)
+
+par(mfrow = c(1, 3), mar = c(3, 3, 2, 1))
+matplot(sim1$t, cbind(sim1$N1, sim1$N2), type = "l", lty = 1, lwd = 2,
+        col = c("#2e7d32", "#e65100"),
+        xlab = "Tiempo", ylab = "N", main = "Coexistencia")
+legend("right", legend = c("Sp1", "Sp2"), col = c("#2e7d32", "#e65100"),
+       lty = 1, lwd = 2, cex = 0.7)
+
+matplot(sim2$t, cbind(sim2$N1, sim2$N2), type = "l", lty = 1, lwd = 2,
+        col = c("#2e7d32", "#e65100"),
+        xlab = "Tiempo", ylab = "N", main = "Sp1 gana")
+legend("right", legend = c("Sp1", "Sp2"), col = c("#2e7d32", "#e65100"),
+       lty = 1, lwd = 2, cex = 0.7)
+
+matplot(sim3$t, cbind(sim3$N1, sim3$N2), type = "l", lty = 1, lwd = 2,
+        col = c("#2e7d32", "#e65100"),
+        xlab = "Tiempo", ylab = "N", main = "Sp2 gana")
+legend("right", legend = c("Sp1", "Sp2"), col = c("#2e7d32", "#e65100"),
+       lty = 1, lwd = 2, cex = 0.7)
+```
+
+::: {.callout-tip}
+## Paso 2 para el estudiante
+Con los tres gráficos anteriores, respondan:
+1. ¿En qué caso las dos especies coexisten?
+2. ¿Qué pasa cuando $\alpha_{12}$ y $\alpha_{21}$ son muy distintos?
+3. ¿Qué factor determina cuál especie gana en el segundo y tercer caso?
+:::
+
+## 4. Depredación
+
+### 4.1 ¿Qué es la depredación?
+
+La **depredación** es una interacción en la que un individuo (el depredador) mata y consume a otro (la presa). Es una relación **antagonista** (+/–): el depredador se beneficia y la presa se perjudica.
+
+**Ejemplo local:** el puma (*Puma concolor*) depreda venados y otras presas en el Parque Nacional Podocarpus. Los halcones del bosque seco de Catamayo depredan aves pequeñas.
+
+### 4.2 Respuesta funcional
+
+La **respuesta funcional** describe cómo cambia la tasa de consumo de un depredador en función de la **densidad de presas**. Hay tres tipos:
+
+- **Tipo I:** consumo lineal. El depredador consume presas a una tasa constante, sin saciarse.
+- **Tipo II:** consumo se satura a altas densidades de presas. El depredador consume rápido cuando hay pocas presas, pero se sacia cuando hay muchas.
+- **Tipo III:** consumo **sigmoideo con respecto a la densidad de presas**. El consumo es bajo a bajas densidades de presas (el depredador no las encuentra o no las reconoce como alimento), aumenta rápidamente a densidades intermedias, y se satura a altas densidades.
+
+```{r, echo=FALSE, fig.align='center', out.width='90%', fig.height=4}
+tipo_I <- function(N) 0.5 * N
+tipo_II <- function(N, a = 1, h = 1) (a * N) / (1 + a * h * N)
+tipo_III <- function(N, a = 1, h = 1, b = 0.5) (a * b * N^2) / (1 + a * h * b * N^2)
+
+N <- seq(0, 20, by = 0.1)
+plot(N, tipo_I(N), type = "l", lwd = 2, col = "#1976d2",
+     ylim = c(0, 6), xlab = "Densidad de presas", ylab = "Tasa de consumo",
+     main = "Respuesta funcional")
+lines(N, tipo_II(N), lwd = 2, col = "#2e7d32")
+lines(N, tipo_III(N), lwd = 2, col = "#e65100")
+legend("bottomright", legend = c("Tipo I", "Tipo II", "Tipo III"),
+       col = c("#1976d2", "#2e7d32", "#e65100"), lty = 1, lwd = 2)
+```
+
+::: {.callout-note}
+## El eje x es la densidad de presas
+En los tres tipos, el eje horizontal es la **densidad de presas**. Lo que cambia es la **forma** de la curva: lineal (Tipo I), saturante (Tipo II) o sigmoidea (Tipo III). El Tipo III es sigmoideo porque el depredador es ineficiente a bajas densidades de presas (no las encuentra), se vuelve eficiente a densidades intermedias, y se satura a altas densidades.
+:::
+
+### 4.3 Modelo de depredación de Lotka-Volterra
+
+El modelo de depredación de Lotka-Volterra describe la dinámica de dos poblaciones (presa y depredador):
+
+$$\frac{dN}{dt} = rN - aNP$$
+$$\frac{dP}{dt} = baNP - mP$$
+
+Donde:
+
+- $N$ = tamaño de la población de presas.
+- $P$ = tamaño de la población de depredadores.
+- $r$ = tasa de crecimiento de las presas.
+- $a$ = tasa de captura.
+- $b$ = eficiencia de conversión.
+- $m$ = tasa de mortalidad de los depredadores.
+
+**Comportamiento:** el modelo produce **ciclos** en las dos poblaciones: las presas aumentan, los depredadores aumentan, las presas disminuyen, los depredadores disminuyen, y el ciclo se repite.
+
+```{r, echo=FALSE, fig.align='center', out.width='90%', fig.height=4}
+lv <- function(r, a, b, m, N0, P0, t, dt = 0.01) {
+  steps <- ceiling(t/dt)
+  N <- numeric(steps); P <- numeric(steps)
+  N[1] <- N0; P[1] <- P0
+  for (i in 1:(steps-1)) {
+    dN <- (r * N[i] - a * N[i] * P[i]) * dt
+    dP <- (b * a * N[i] * P[i] - m * P[i]) * dt
+    N[i+1] <- max(0, N[i] + dN)
+    P[i+1] <- max(0, P[i] + dP)
+  }
+  data.frame(t = seq(0, t, length.out = steps), N = N, P = P)
+}
+
+sim <- lv(0.5, 0.02, 0.5, 0.2, 50, 10, 300)
+matplot(sim$t, cbind(sim$N, sim$P), type = "l", lty = 1, lwd = 1.5,
+        col = c("#1976d2", "#e65100"),
+        xlab = "Tiempo", ylab = "Tamaño poblacional",
+        main = "Depredación: ciclos de Lotka-Volterra")
+legend("topright", legend = c("Presas", "Depredadores"),
+       col = c("#1976d2", "#e65100"), lty = 1, lwd = 2)
+```
+
+::: {.callout-tip}
+## Paso 3 para el estudiante
+Con el gráfico anterior, respondan:
+1. ¿Qué pasa con la población de presas cuando aumentan los depredadores?
+2. ¿Qué pasa con los depredadores cuando disminuyen las presas?
+3. ¿Por qué se producen los ciclos?
+:::
+
+## 5. Mutualismo, comensalismo, herbivoría y parasitismo
+
+### 5.1 Mutualismo (+,+)
+
+Ambas especies se benefician. **Ejemplo local:** los colibríes (*Ocreatus*, *Heliangelus*) polinizan flores y obtienen néctar. Las plantas obtienen polinización.
+
+### 5.2 Comensalismo (+,0)
+
+Una especie se beneficia y la otra no se ve afectada. **Ejemplo local:** aves que nidifican en cavidades de árboles. El ave obtiene refugio; el árbol no se beneficia ni se perjudica.
+
+### 5.3 Herbivoría (+,–)
+
+Un animal consume partes de una planta. **Ejemplo local:** insectos del bosque seco de Catamayo que comen hojas de *Croton aff. wagneri*.
+
+### 5.4 Parasitismo (+,–)
+
+Un organismo vive a expensas de otro. **Ejemplo local:** muérdagos que parasitan árboles en los bosques montanos de la hoya de Loja.
+
+::: {.callout-note}
+## La frontera entre tipos de relación no siempre es nítida
+Una relación puede cambiar de signo según el contexto. Por ejemplo, una planta que compite con otra por luz puede facilitar su establecimiento si le proporciona sombra en etapas tempranas. Eso se conoce como **facilitación** y es común en ambientes estresantes como los matorrales secos.
+:::
+
+## 6. Aplicación local: el caso de *Croton* como especie facilitadora
+
+En el matorral seco de Catamayo, *Croton aff. wagneri* actúa como **especie nodriza**: su copa genera microambientes que favorecen el establecimiento de otras plantas. A la sombra de *Croton*, la temperatura es menor, la humedad es mayor y el suelo tiene más nutrientes.
+
+**Pregunta ecológica:** ¿la relación entre *Croton* y las plantas que crecen bajo su copa es de competencia o de facilitación?
+
+**Respuesta:** depende del contexto. En ambientes muy estresantes (sequía, alta radiación), la facilitación predomina porque la sombra es más importante que la competencia por recursos. En ambientes más benignos, la competencia puede prevalecer.
+
+**Conexión con la conservación:** si *Croton* declina (por ejemplo, por pastoreo o cambio climático), las especies que dependen de su sombra también podrían declinar. Eso se conoce como **efecto en cascada**.
+
+::: {.callout-tip}
+## Paso 4 para el estudiante
+Piensen en una especie de Loja que dependa de otra para sobrevivir. ¿Qué tipo de relación es? ¿Qué pasaría si una de las dos desapareciera?
+:::
+
+## 7. ¿Cómo se estudian las relaciones entre especies?
+
+En el campo, las relaciones entre especies se estudian con cuatro aproximaciones principales.
+
+### 7.1 Experimentos de exclusión
+
+Se elimina una especie y se observa el efecto sobre la otra. **Ejemplo local:** en parcelas de bosque de la hoya de Loja, se eliminan todos los individuos de *Alnus* y se mide el crecimiento de *Cedrela*. Si *Cedrela* crece más cuando *Alnus* está ausente, hay evidencia de competencia.
+
+### 7.2 Experimentos de adición
+
+Se agrega una especie y se observa el efecto. **Ejemplo local:** se plantan individuos de *Croton* en parcelas donde no estaba presente y se mide el establecimiento de otras plantas bajo su copa. Si las otras plantas se establecen mejor, hay evidencia de facilitación.
+
+### 7.3 Observaciones de campo
+
+Se registran las interacciones sin manipular el sistema. **Ejemplo local:** se observan colibríes visitando flores y se registra qué especies de plantas visitan y con qué frecuencia. Eso permite inferir redes de polinización.
+
+### 7.4 Modelos matemáticos
+
+Se simulan las interacciones para predecir su efecto. **Ejemplo local:** se ajusta un modelo de Lotka-Volterra a datos de dos especies de *Paramecium* o de dos especies de árboles, para estimar los coeficientes de competencia.
+
+### 7.5 Modelos nulos: una herramienta para detectar interacciones
+
+Los **modelos nulos** son una aproximación muy útil para detectar si las interacciones observadas son más (o menos) frecuentes de lo esperado por azar. La idea es:
+
+1. **Calcular un patrón observado** (por ejemplo, la co-ocurrencia de dos especies en fragmentos de bosque).
+2. **Generar muchos patrones aleatorios** que preserven algunas propiedades del patrón observado (por ejemplo, el número total de presencias de cada especie) pero destruyan la estructura de interacción.
+3. **Comparar el patrón observado con la distribución de patrones aleatorios.** Si el patrón observado cae fuera del 95 % de los patrones aleatorios, hay evidencia de una interacción no aleatoria.
+
+**Ejemplo local:** si *Cedrela* y *Alnus* co-ocurren en más fragmentos de los esperados por azar, eso sugiere **facilitación** o que ambas prefieren los mismos hábitats. Si co-ocurren en menos fragmentos de los esperados, eso sugiere **competencia** o que prefieren hábitats distintos.
+
+```{r, echo=FALSE, fig.align='center', out.width='90%', fig.height=4}
+set.seed(42)
+fragmentos <- data.frame(
+  fragmento = 1:30,
+  Cedrela = sample(c(0,1), 30, replace = TRUE, prob = c(0.4, 0.6)),
+  Alnus = sample(c(0,1), 30, replace = TRUE, prob = c(0.5, 0.5))
+)
+
+obs_coocurrencia <- sum(fragmentos$Cedrela == 1 & fragmentos$Alnus == 1)
+
+nulo <- function(frag, n = 1000) {
+  coocurrencias <- numeric(n)
+  for (i in 1:n) {
+    Cedrela_perm <- sample(frag$Cedrela)
+    Alnus_perm <- sample(frag$Alnus)
+    coocurrencias[i] <- sum(Cedrela_perm == 1 & Alnus_perm == 1)
+  }
+  coocurrencias
+}
+
+cooc_nulo <- nulo(fragmentos, 1000)
+
+hist(cooc_nulo, breaks = 20, col = "grey80",
+     xlab = "Co-ocurrencia en simulaciones nulas",
+     ylab = "Frecuencia",
+     main = "Modelo nulo de co-ocurrencia")
+abline(v = obs_coocurrencia, col = "red", lwd = 3)
+legend("topright", legend = c("Observado"), col = "red", lwd = 3, bty = "n")
+
+cat("Co-ocurrencia observada:", obs_coocurrencia, "\n")
+cat("Co-ocurrencia esperada por azar:", round(mean(cooc_nulo), 2), "\n")
+cat("Intervalo del 95%:", quantile(cooc_nulo, c(0.025, 0.975)), "\n")
+cat("p-valor (proporción de simulaciones ≥ observado):",
+    mean(cooc_nulo >= obs_coocurrencia), "\n")
+```
+
+::: {.callout-tip}
+## Paso 5 para el estudiante
+Con el gráfico y los resultados del modelo nulo, respondan:
+1. ¿La co-ocurrencia observada es mayor o menor que la esperada por azar?
+2. ¿El patrón observado cae dentro o fuera del intervalo del 95 %?
+3. ¿Qué tipo de interacción sugiere el resultado (competencia o facilitación)?
+:::
+
+## 8. Síntesis y puente
+
+Las **relaciones entre especies** se clasifican según su efecto (+, –, 0). Las más comunes son:
+
+- **Competencia** (–,–): dos especies compiten por un recurso limitado. El principio de Gause establece que no pueden coexistir indefinidamente si compiten por el mismo recurso, en el mismo lugar y al mismo tiempo.
+- **Depredación** (+,–): un depredador consume a su presa. El modelo de Lotka-Volterra produce ciclos en las dos poblaciones.
+- **Mutualismo** (+,+): ambas especies se benefician (polinización, dispersión de semillas).
+- **Comensalismo** (+,0): una se beneficia, la otra no se ve afectada.
+- **Herbivoría y parasitismo** (+,–): un organismo consume partes de otro.
+
+En la naturaleza, las relaciones pueden cambiar de signo según el contexto (por ejemplo, la facilitación en ambientes estresantes). Los **modelos nulos** son una herramienta poderosa para detectar si las interacciones observadas son más o menos frecuentes de lo esperado por azar.
+
+En la próxima clase veremos cómo estas relaciones afectan la **estructura de las redes tróficas** y la **estabilidad de las comunidades**.
+
+**Pregunta final:** ¿qué relación entre especies de Loja te parece más interesante? ¿Cómo la estudiarías?
+
+## 9. Para profundizar
+
+- Gotelli, N. J. (2008). *A Primer of Ecology*. 4th ed. Sinauer. Capítulo 5.
+- Begon, M., Harper, J. L., & Townsend, C. R. (2006). *Ecology: From Individuals to Ecosystems*. Blackwell. Capítulo 8.
+- Morin, P. J. (2011). *Community Ecology*. 2nd ed. Wiley-Blackwell. Capítulo 4.
+- Gotelli, N. J. (2000). Null model analysis of species co-occurrence patterns. *Ecology*, 81(9), 2606–2621.
+
+## 10. Preguntas de comprensión
+
+1. ¿Cómo se clasifican las relaciones entre especies según su efecto? Da un ejemplo de cada tipo.
+2. ¿Qué es la competencia intraespecífica e interespecífica? Da un ejemplo local de cada una.
+3. ¿Qué establece el principio de Gause? ¿Siempre se cumple en la naturaleza? Explica el experimento de *Paramecium*.
+4. ¿Cuáles son las condiciones para la coexistencia en el modelo de Lotka-Volterra? ¿Y para la exclusión?
+5. ¿Qué es la respuesta funcional? ¿Cuáles son los tres tipos? ¿Por qué el Tipo III es sigmoideo?
+6. ¿Qué produce el modelo de depredación de Lotka-Volterra? ¿Por qué?
+7. ¿Qué es el mutualismo? Da un ejemplo local.
+8. ¿Qué es el comensalismo? Da un ejemplo local.
+9. ¿Qué es la facilitación? ¿En qué ambientes es más común?
+10. ¿Cómo se estudian las relaciones entre especies en el campo? Menciona al menos cuatro métodos.
+11. ¿Qué es un modelo nulo? ¿Cómo se usa para detectar interacciones entre especies?
+12. ¿Cómo se relaciona el caso de *Croton* como especie nodriza con los tipos de relación que vimos?
+13. ¿Cómo se relaciona el caso de las meliponas con el principio de Gause y con la partición de nicho?

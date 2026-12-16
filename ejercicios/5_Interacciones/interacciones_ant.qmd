@@ -1,0 +1,547 @@
+---
+title: "Ejercicio 6 — Modelos nulos y estructura de comunidades de hormigas"
+subtitle: "Presencia/ausencia vs. abundancia, algoritmos de aleatorización y el problema de la independencia"
+author: "Carlos Iván Espinosa"
+date: last-modified
+date-format: "DD/MM/YYYY"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    theme: cosmo
+    embed-resources: true
+    fig-cap-location: bottom
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Objetivo
+
+**Objetivo metodológico:** construir matrices de presencia/ausencia y de abundancia a partir de datos de trampas de hormigas, calcular índices de co-ocurrencia (C-score) y de correlación de abundancias, elegir críticamente un algoritmo de aleatorización y usar modelos nulos para evaluar si los patrones observados son no aleatorios.
+
+**Objetivo ecológico:** discutir si las comunidades de hormigas del matorral seco de Catamayo están estructuradas por competencia (segregación), por filtros ambientales (anidamiento) o por el azar, y cómo varía esto a lo largo del gradiente altitudinal de 1.200 a 1.700 m s.n.m.
+
+## Contexto
+
+En el matorral seco interandino del sur de Ecuador, las hormigas son un grupo diverso y ecológicamente importante. Su distribución está influida por la temperatura, la humedad, la cobertura vegetal y las interacciones con otras especies.
+
+Un equipo de la UTPL muestreó hormigas con trampas pitfall en seis parcelas (plots 1–6) distribuidas en tres altitudes:
+
+- **Altitud baja (\~1.200 m):** plots 1 y 2
+- **Altitud media (\~1.400 m):** plots 3 y 4
+- **Altitud alta (\~1.700 m):** plots 5 y 6
+
+En cada parcela se colocaron 9 trampas numeradas, separadas por 5 metros entre sí, y se muestrearon dos meses (noviembre y diciembre de 2013). Los datos que usarás en la segunda parte provienen de ese muestreo.
+
+## Entregable
+
+Un informe PDF de máximo 5 páginas + un script de R comentado.
+
+**Trabajo:** grupal (3–4 estudiantes). **Peso:** 10 puntos (ver rúbrica al final).
+
+------------------------------------------------------------------------
+
+# PARTE 1 — Caso guiado con datos sintéticos
+
+En esta parte, trabajaremos con datos simulados para entender cómo se construye una matriz de presencia/ausencia y de abundancia, qué significa ecológicamente cada algoritmo de aleatorización, cómo se calcula el C-score y la correlación de Spearman, y cómo se interpretan los modelos nulos. Después aplicaremos lo aprendido a los datos reales de hormigas.
+
+## 1.1 Datos sintéticos
+
+Supongamos que muestreamos 12 sitios y registramos la abundancia de 5 especies de hormigas:
+
+| Sitio | Sp1 | Sp2 | Sp3 | Sp4 | Sp5 |
+|-------|-----|-----|-----|-----|-----|
+| S1    | 20  | 0   | 5   | 0   | 0   |
+| S2    | 15  | 0   | 0   | 8   | 0   |
+| S3    | 10  | 0   | 0   | 0   | 4   |
+| S4    | 18  | 0   | 3   | 0   | 0   |
+| S5    | 22  | 0   | 0   | 0   | 5   |
+| S6    | 12  | 0   | 6   | 0   | 0   |
+| S7    | 0   | 12  | 0   | 10  | 0   |
+| S8    | 0   | 18  | 0   | 0   | 6   |
+| S9    | 0   | 25  | 0   | 7   | 0   |
+| S10   | 0   | 14  | 0   | 0   | 8   |
+| S11   | 0   | 20  | 0   | 5   | 0   |
+| S12   | 0   | 16  | 0   | 0   | 4   |
+
+**Preguntas:**
+
+1.  ¿Cuántas presencias tiene cada especie? (Es decir, ¿en cuántos sitios aparece, independientemente de su abundancia?)
+2.  ¿Cuántas especies hay en cada sitio?
+3.  ¿Hay pares de especies que nunca co-ocurren? ¿Cuáles?
+4.  Si convirtieras la tabla de abundancia a presencia/ausencia, ¿qué información perderías?
+
+**En esta tabla tenemos dos tipos de datos**
+
+**Suma de filas: frecuencia de ocurrencia de cada especie.**
+
+Por ejemplo, Sp4 aparece en los tres sitios, mientras que Sp3 aparece solamente en uno.
+
+Estas diferencias pueden reflejar:
+
+Diferencias en la amplitud del nicho ecológico. Capacidad de dispersión. Tolerancia ambiental. Abundancia regional. Historia biogeográfica.
+
+**Suma de columnas: riqueza de especies de cada comunidad.**
+
+Por ejemplo, los bosques A y B contienen tres especies, mientras que C contiene dos.
+
+Estas diferencias pueden reflejar:
+
+Heterogeneidad ambiental. Productividad. Área disponible. Condiciones climáticas. Intensidad de perturbación.
+
+La pregunta central es: ¿cuáles de estas propiedades queremos conservar al construir comunidades aleatorias?
+
+## 1.2 ¿Qué hace un modelo nulo? El caso de `swap`
+
+Un modelo nulo es una representación de lo que esperaríamos si no hubiera un proceso ecológico estructurante (como la competencia o la facilitación). Se genera aleatorizando alguna propiedad de los datos observados y se comparan los patrones observados con los generados al azar.
+
+### 1.2.1 ¿Qué preserva el algoritmo `swap`?
+
+El algoritmo `swap` (o `quasiswap`) preserva dos propiedades de la matriz original:
+
+- La riqueza de cada sitio (suma de cada fila). Es decir, cada sitio sigue teniendo exactamente el mismo número de especies que en los datos observados.
+- La frecuencia de aparición de cada especie (suma de cada columna). Es decir, cada especie sigue apareciendo en exactamente el mismo número de sitios que en los datos observados.
+
+Lo que rompe es la asociación específica entre especies: qué especies co-ocurren en cada sitio.
+
+### 1.2.2 ¿Por qué importa preservar la riqueza de cada sitio?
+
+La riqueza de un sitio (número de especies presentes) es un proxy de la productividad o de la calidad ambiental del sitio. Un sitio con más especies suele ser un sitio con más recursos, más hábitat o condiciones más favorables. Al preservar la riqueza de cada sitio, el modelo nulo está diciendo:
+
+> *"Supongamos que cada sitio tiene exactamente la misma riqueza (la misma 'productividad') que observamos, y que cada especie tiene exactamente la misma frecuencia de aparición que observamos. Pero supongamos que las especies se ensamblan al azar en esos sitios. ¿El patrón de co-ocurrencia observado sigue siendo más extremo que el esperado por azar?"*
+
+Si la respuesta es sí, hay evidencia de que las especies no se ensamblan al azar: hay un proceso ecológico (competencia, facilitación, filtros ambientales) que estructura la comunidad más allá de lo que explicaría la riqueza de cada sitio y la frecuencia de cada especie.
+
+::: callout-note
+## La lógica del modelo nulo
+
+La pregunta del modelo nulo es: *"¿el patrón observado es más extremo de lo que esperaríamos si las únicas restricciones fueran la riqueza de cada sitio y la frecuencia de cada especie?***"** Si la respuesta es sí, hay estructura ecológica. Si la respuesta es no, el patrón puede explicarse solo por esas dos restricciones.
+:::
+
+### 1.2.3 ¿Qué NO preserva `swap`?
+
+`swap` no preserva la abundancia de cada especie en cada sitio (los valores originales de la matriz se permutan). Por eso, si usas `swap` sobre una matriz de abundancia, los resultados pueden no capturar la intensidad de las interacciones. Para eso existen otros algoritmos (ver 1.3).
+
+## 1.3 Diferentes algoritmos = diferentes preguntas ecológicas
+
+Cada algoritmo de aleatorización preserva una propiedad distinta de los datos originales. Eso significa que cada uno responde a una pregunta ecológica distinta. Elegir un algoritmo no es una decisión técnica: es una decisión sobre qué hipótesis nula quieres poner a prueba.
+
+| Algoritmo | Qué preserva | Qué rompe | Pregunta ecológica que responde |
+|------------------|------------------|------------------|------------------|
+| **swap / quasiswap** | Riqueza de cada sitio (filas) y frecuencia de cada especie (columnas) | Asociación entre especies | *"¿Las especies co-ocurren menos (o más) de lo esperado si cada sitio tuviera la misma riqueza y cada especie la misma frecuencia de aparición que las observadas?"* |
+| **frequency** | Frecuencia de cada especie (columnas), no la riqueza de cada sitio (filas) | Asociación entre especies y riqueza de cada sitio | *"¿La abundancia de cada especie varía entre sitios más de lo esperado, dado que su frecuencia total de aparición está fija?"* |
+| **richness** | Riqueza de cada sitio (filas), no la frecuencia de cada especie (columnas) | Asociación entre especies y frecuencia de cada especie | *"¿El conjunto de especies de cada sitio es más extremo de lo esperado, dada la riqueza del sitio?"* |
+| **r2dtable** | Riqueza de cada sitio (filas) y frecuencia de cada especie (columnas) — igual que `swap`, pero con un algoritmo de muestreo distinto (Patefield) | Igual que `swap` | Igual que `swap`, pero computacionalmente más eficiente para matrices grandes |
+
+::: callout-note
+## Elegir el algoritmo = elegir la hipótesis
+
+- Si la pregunta es "¿las especies co-ocurren más o menos de lo esperado?" → `swap` o `quasiswap`.
+- Si la pregunta es "¿cada especie varía en abundancia entre sitios más de lo esperado?" → `frequency`.
+- Si la pregunta es "¿el ensamblaje de cada sitio es más extremo de lo esperado, dada su riqueza?" → `richness`.
+- Si necesitas eficiencia computacional con matrices grandes → `r2dtable`.
+
+En todos los casos, el p-valor se interpreta igual: proporción de matrices nulas con un estadístico igual o más extremo que el observado.
+:::
+
+::: callout-tip
+## Paso 1 para el estudiante
+
+Antes de correr ningún modelo, respondan:
+
+1.  ¿Cuál es la pregunta ecológica que quieren responder con la comunidad sintética de 5 especies? ¿Es sobre co-ocurrencia entre especies? ¿Sobre variación de abundancia entre sitios? ¿Sobre ensamblaje de cada sitio?
+2.  Según esa pregunta, ¿qué algoritmo de aleatorización usarían? ¿Por qué?
+3.  ¿Qué información se preserva y qué información se rompe en ese algoritmo?
+4.  ¿Qué pasaría si usaran un algoritmo distinto al que eligieron? ¿La pregunta ecológica cambiaría? ¿Por qué?
+:::
+
+## 1.4 Métricas: C-score, Spearman y alternativas
+
+El **estadístico** que se compara con el modelo nulo también es una decisión. Hay dos grandes familias:
+
+### 1.4.1 C-score (presencia/ausencia)
+
+El C-score mide el grado de segregación entre pares de especies:
+
+$$C_{ij} = (R_i - S_{ij})(R_j - S_{ij})$$
+
+Donde $R_i$ = número de sitios donde está la especie $i$, $R_j$ = número de sitios donde está la especie $j$, y $S_{ij}$ = número de sitios donde co-ocurren.
+
+- **C-score alto:** las especies co-ocurren menos de lo esperado por azar → segregación (posible competencia).
+- **C-score bajo:** las especies co-ocurren más de lo esperado → agregación (posible facilitación o preferencia compartida).
+
+### 1.4.2 Correlación de Spearman (abundancia)
+
+Para datos de abundancia, una aproximación simple es calcular la correlación de Spearman entre las abundancias de cada par de especies a lo largo de los sitios, y promediar todas las correlaciones.
+
+- **Correlación negativa:** una especie es abundante donde la otra es escasa → segregación.
+- **Correlación positiva:** ambas especies son abundantes en los mismos sitios → agregación.
+
+### 1.4.3 Otras métricas que existen
+
+Además del C-score y de la correlación de Spearman, hay otras métricas para datos de comunidad. No necesitan usarlas todas, pero conviene que sepan que existen y que elegir la métrica también es una decisión ecológica:
+
+- **Índice de solapamiento de Pianka:** mide el solapamiento en el uso de recursos entre especies a partir de sus abundancias. Valores altos indican que las especies usan los mismos recursos (agregación); valores bajos, que usan recursos distintos (segregación).
+- **Índice de similitud de Schoener:** mide la similitud de composición entre sitios. Valores altos indican que los sitios comparten muchas especies.
+- **C-score ponderado por abundancia:** variante del C-score donde los 0/1 se reemplazan por abundancias (o por una transformación de ellas). Captura la intensidad de la interacción, no solo su existencia.
+
+::: callout-tip
+## Paso 2 para el estudiante
+
+Con los datos sintéticos, respondan:
+
+1.  ¿Usarían el C-score o la correlación de Spearman? ¿Por qué?
+2.  ¿Qué información pierde cada métrica? ¿Qué información gana?
+3.  Si quisieran medir la intensidad de la co-ocurrencia (no solo si ocurre o no), ¿qué métrica usarían? ¿Por qué?
+:::
+
+## 1.5 Análisis de presencia/ausencia: C-score con modelo nulo
+
+```{r, echo=TRUE, message=FALSE, warning=FALSE}
+library(vegan)
+
+# Matriz de abundancia (12 sitios × 5 especies)
+abund <- matrix(c(
+  20,  0,  5,  0,  0,
+  15,  0,  0,  8,  0,
+  10,  0,  0,  0,  4,
+  18,  0,  3,  0,  0,
+  22,  0,  0,  0,  5,
+  12,  0,  6,  0,  0,
+   0, 12,  0, 10,  0,
+   0, 18,  0,  0,  6,
+   0, 25,  0,  7,  0,
+   0, 14,  0,  0,  8,
+   0, 20,  0,  5,  0,
+   0, 16,  0,  0,  4
+), nrow = 12, byrow = TRUE,
+dimnames = list(paste0("S", 1:12), paste0("Sp", 1:5)))
+
+# Convertir a presencia/ausencia
+pa <- ifelse(abund > 0, 1, 0)
+
+# Función de C-score
+cscore <- function(mat) {
+  n <- ncol(mat)
+  scores <- numeric(n * (n - 1) / 2)
+  k <- 1
+  for (i in 1:(n-1)) {
+    for (j in (i+1):n) {
+      Ri <- sum(mat[, i])
+      Rj <- sum(mat[, j])
+      Sij <- sum(mat[, i] == 1 & mat[, j] == 1)
+      scores[k] <- (Ri - Sij) * (Rj - Sij)
+      k <- k + 1
+    }
+  }
+  mean(scores)
+}
+
+# C-score observado
+cscore(pa)
+
+# Modelo nulo (swap)
+set.seed(42)
+null_pa <- oecosimu(pa, cscore, method = "swap", nsimul = 1000)
+
+# Acceder a los valores simulados (verificar la estructura con str(null_pa))
+sim_pa <- null_pa$oecosimu$simulated
+
+# Gráfico
+hist(sim_pa, breaks = 30, col = "grey80",
+     xlab = "C-score", ylab = "Frecuencia",
+     main = "Modelo nulo de C-score (presencia/ausencia)")
+abline(v = null_pa$statistic, col = "red", lwd = 3)
+legend("topright", legend = c(paste("Observado =", round(null_pa$oecosimu$statistic, 2)),
+                              paste("p =", round(null_pa$oecosimu$pval[1], 3))),
+       col = c("red", NA), lwd = c(3, NA), bty = "n")
+```
+
+**Preguntas:**
+
+5.  ¿El C-score observado es mayor o menor que el esperado por azar?
+6.  ¿El p-valor es significativo (\< 0,05)?
+7.  ¿Qué tipo de estructura sugiere el resultado (segregación, agregación o azar)?
+
+## 1.6 Correlación de Spearman con modelo nulo
+
+```{r, echo=TRUE, message=FALSE, warning=FALSE}
+# Función de correlación media de Spearman
+mean_spearman <- function(comm) {
+  cors <- cor(comm, method = "spearman")
+  mean(cors[lower.tri(cors)], na.rm = TRUE)
+}
+
+# Correlación observada
+mean_spearman(abund)
+
+# Modelo nulo con swap
+set.seed(42)
+null_abund <- oecosimu(abund, mean_spearman, method = "swap", nsimul = 1000)
+
+# Acceder a los valores simulados
+sim_abund <- null_abund$oecosimu$simulated
+
+# Gráfico
+hist(sim_abund, breaks = 30, col = "grey80",
+     xlab = "Correlación media de Spearman", ylab = "Frecuencia",
+     main = "Modelo nulo de correlación (abundancia)")
+abline(v = null_abund$statistic, col = "red", lwd = 3)
+legend("topright", legend = c(paste("Observado =", round(null_abund$statistic, 3)),
+                              paste("p =", round(null_abund$oecosimu$pval[1], 3))),
+       col = c("red", NA), lwd = c(3, NA), bty = "n")
+```
+
+**Preguntas:**
+
+8.  ¿La correlación observada es mayor o menor que la esperada por azar?
+9.  ¿El p-valor es significativo?
+10. ¿Qué tipo de estructura sugiere el resultado?
+
+## 1.7 Discusión: las dos decisiones metodológicas
+
+Los dos análisis anteriores usan la misma comunidad, pero distinta información y distinto algoritmo. Aquí hay argumentos a favor y en contra de cada enfoque. No hay una respuesta única; lo importante es que elijan y argumenten.
+
+### 1.7.1 Presencia/ausencia vs. abundancia
+
+**Argumentos a favor de la presencia/ausencia:**
+
+- Es menos sensible a las variaciones en el esfuerzo de muestreo.
+- Trata a todas las especies por igual (ninguna domina el análisis por su abundancia).
+- Es estándar y comparable entre estudios.
+- Es robusto a errores en la estimación de abundancias.
+
+**Argumentos a favor de la abundancia:**
+
+- Captura más información (la intensidad de la interacción, no solo su existencia).
+- Detecta patrones que la presencia/ausencia pierde (por ejemplo, cuando dos especies co-ocurren pero una es muy rara).
+- Refleja el "peso" real de cada especie en la comunidad.
+- Es más realista para entender la fuerza de las interacciones.
+
+**Argumentos en contra de cada uno:**
+
+- La presencia/ausencia pierde información sobre la intensidad.
+- La abundancia puede estar dominada por unas pocas especies muy abundantes, enmascarando patrones en especies raras.
+- La abundancia es más difícil de estimar con precisión.
+
+### 1.7.2 `swap` vs. `frequency` vs. `richness`
+
+**Argumentos a favor de `swap`:**
+
+- Preserva la riqueza de cada sitio (proxy de productividad) y la frecuencia de cada especie.
+- Es el modelo nulo más conservador: si el patrón observado sale significativo con `swap`, es muy probable que sea real.
+- Es el estándar para detectar segregación o agregación entre especies.
+
+**Argumentos a favor de `frequency`:**
+
+- Responde a una pregunta ecológica distinta: si cada especie varía en abundancia entre sitios más de lo esperado, sin asumir que la riqueza de cada sitio es fija.
+- Permite detectar patrones de abundancia que `swap` puede enmascarar.
+
+**Argumentos a favor de `richness`:**
+
+- Responde a una pregunta ecológica distinta: si el ensamblaje de cada sitio es más extremo de lo esperado, dada su riqueza.
+- Útil cuando el foco está en la composición de cada sitio, no en la co-ocurrencia entre especies.
+
+::: callout-tip
+## Paso 3 para el estudiante
+
+Con los resultados de 1.5 y 1.6, respondan en su informe:
+
+1.  ¿Los dos enfoques (presencia/ausencia y abundancia) llevan a la misma conclusión sobre la estructura de la comunidad? ¿Por qué sí o por qué no?
+2.  ¿Cuál de los dos enfoques elegirían para responder una pregunta sobre competencia entre hormigas? ¿Por qué?
+3.  ¿Qué algoritmo de aleatorización usarían: `swap`, `frequency` o `richness`? ¿Por qué?
+4.  ¿Qué información se pierde al usar presencia/ausencia? ¿Y al usar abundancia?
+5.  ¿Hay situaciones en las que la abundancia no sería el mejor enfoque? Den un ejemplo.
+
+No hay una respuesta correcta única. Lo importante es que el argumento esté bien fundamentado.
+:::
+
+------------------------------------------------------------------------
+
+# PARTE 2 — Análisis con datos reales de hormigas
+
+En esta parte, aplicarás el mismo flujo de análisis a los datos reales del matorral seco de Catamayo.
+
+## 2.1 La pregunta científica
+
+**Pregunta científica que deben responder:**
+
+> ¿La estructura de la comunidad de hormigas del matorral seco de Catamayo está determinada por competencia (segregación) o por filtros ambientales (anidamiento), y cómo varía esta estructura a lo largo del gradiente altitudinal de 1.200 a 1.700 m s.n.m.?
+
+Para responderla, deben:
+
+1.  Limpiar y organizar los datos.
+2.  Construir las matrices de presencia/ausencia y de abundancia (con las trampas como réplicas).
+3.  Elegir el algoritmo de aleatorización y justificar la elección.
+4.  Elegir la métrica y justificar la elección.
+5.  Aplicar modelos nulos y definir como calcularlos (a que nivel, la totalidad de los datos en cada nivel)
+6.  Interpretar los resultados en clave ecológica.
+7.  Discutir la independencia de las trampas (ver 2.4).
+
+## 2.2 Cargar y limpiar los datos
+
+El archivo `dta.Ant.xlsx` contiene los registros de hormigas en 6 parcelas (plots), 2 meses (noviembre y diciembre de 2013), con 9 trampas por parcela.
+
+```{r, echo=TRUE, message=FALSE, warning=FALSE}
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(vegan)
+
+# Cargar datos
+datos <- read_excel("dta.Ant.xlsx")
+
+# Ver estructura
+str(datos)
+table(datos$Plot, datos$Trap)
+```
+
+**Preguntas:**
+
+1.  ¿Cuántas filas tiene el dataset? ¿Cuántas especies (combinaciones de Genero + Especie) hay?
+2.  ¿Todos los plots tienen todas las trampas? ¿Todos los meses?
+3.  ¿Hay registros con `Genero` que no son especies (por ejemplo, "Reina de algo", "Male de algo")?
+
+### 2.2.1 Limpieza de datos
+
+Antes de construir la matriz, hay que tomar decisiones:
+
+- **Excluir registros que no son especies:** "Reina de algo" (reinas sin identificar), "Male de algo" (machos sin identificar), "Solenopsis major" (casta, no especie).
+- **Corregir errores de tipeo:** "Neinamyrmex" → "Neivamyrmex", "Nylanderya" → "Nylanderia".
+- **Combinar género y especie** en una sola columna `species`.
+
+```{r, echo=TRUE, message=FALSE, warning=FALSE}
+datos_clean <- datos %>%
+  filter(!is.na(Genero), !is.na(Especie)) %>%
+  filter(!Genero %in% c("Reina de algo", "Male de algo")) %>%
+  filter(!(Genero == "Solenopsis" & Especie == "major")) %>%
+  mutate(Genero = case_when(
+    Genero == "Neinamyrmex" ~ "Neivamyrmex",
+    Genero == "Nylanderya" ~ "Nylanderia",
+    TRUE ~ Genero
+  )) %>%
+  mutate(species = paste(Genero, Especie, sep = "_"))
+
+# Ver especies únicas
+sort(unique(datos_clean$species))
+```
+
+**Preguntas:**
+
+4.  ¿Cuántas especies quedan después de la limpieza?
+5.  ¿Cuáles son las más abundantes? ¿Y las más raras?
+
+## 2.3 Construir la matriz: las trampas como réplicas
+
+En este ejercicio, cada trampa se considerará una réplica. Es decir, la unidad de análisis será la combinación `Plot × Trap`. Esto da hasta 54 unidades (6 plots × 9 trampas), aunque algunas pueden quedar vacías o con pocas especies.
+
+```{r, echo=TRUE, message=FALSE, warning=FALSE}
+# Construir matriz de abundancia con Plot × Trap como unidad
+library(dplyr)
+library(tidyr)
+
+mat_pt <- datos_clean %>%
+  group_by(Plot, Trap, species) %>%
+  summarise(abun = sum(abun, na.rm = TRUE), .groups = "drop") %>%
+  unite("site", Plot, Trap, sep = "_") %>%
+  pivot_wider(names_from = species, values_from = abun, values_fill = 0) %>%
+  as.data.frame()
+
+rownames(mat_pt) <- mat_pt$site
+mat_pt <- as.matrix(mat_pt[, -1])
+
+# Eliminar filas y columnas vacías
+mat_pt <- mat_pt[rowSums(mat_pt) > 0, colSums(mat_pt) > 0]
+
+# Filtrar especies raras (presentes en < 3 sitios)
+mat_pt <- mat_pt[, colSums(mat_pt > 0) >= 3]
+
+# Ver dimensiones
+dim(mat_pt)
+```
+
+**Preguntas:**
+
+6.  ¿Cuántos sitios (trampas) y especies tiene la matriz final?
+7.  ¿Por qué conviene filtrar especies raras? ¿Qué pasa si no se filtran?
+
+## 2.4 El problema de la independencia
+
+Antes de analizar, necesitan discutir si las trampas a 5 m de distancia pueden considerarse unidades independientes. Esto es importante porque los modelos nulos y las pruebas estadísticas asumen independencia entre las unidades de muestra. Si las trampas no son independientes, los resultados pueden estar sesgados (por ejemplo, inflando la significancia de los patrones).
+
+**No hay una respuesta única.** A continuación, se presentan los criterios que deben usar para argumentar. **Ustedes deben desarrollar la discusión** en el informe, usando estos criterios y los datos del ejercicio.
+
+### Criterios para discutir la independencia
+
+1.  Distancia espacial entre unidades: ¿5 m es suficiente para que las trampas sean independientes? ¿Cómo se compara con el tamaño de las colonias de hormigas y su radio de forrajeo?
+2.  Tamaño y movilidad de los organismos: las hormigas son coloniales y se mueven a distancias limitadas. ¿Eso implica que trampas a 5 m son independientes o que no lo son? ¿Depende de la especie?
+3.  Heterogeneidad del hábitat: el matorral seco no es homogéneo (parches de vegetación, claros, rocas). ¿La heterogeneidad aumenta o disminuye la independencia entre trampas?
+4.  Escala del proceso de interés: ¿la interacción entre hormigas ocurre a escala de microhábitat (centímetros a metros) o de parcela (decenas de metros)? ¿La escala de muestreo coincide con la escala del proceso?
+5.  Definición estadística de pseudoreplicación (Hurlbert, 1984): ¿qué es pseudoreplicación y cuándo aplica? ¿Las trampas dentro de un plot son pseudoreplicación o no?
+6.  Objetivo del análisis: ¿es diferente analizar diversidad (donde las trampas podrían ser pseudoreplicación) que analizar interacciones (donde las trampas podrían ser unidades válidas)? ¿Por qué?
+
+::: callout-warning
+## Lo que deben hacer
+
+En su informe, respondan:
+
+1.  ¿Las trampas a 5 m de distancia pueden considerarse independientes para el análisis de la comunidad de hormigas? Argumenten su respuesta usando al menos cuatro de los criterios anteriores.
+2.  ¿Qué consecuencias tendría, para los resultados, si las trampas no fueran independientes? ¿Cómo cambiarían las conclusiones?
+3.  ¿Cómo mejorarían el diseño de muestreo para garantizar la independencia?
+
+No hay una respuesta correcta única. Lo importante es que el argumento esté bien fundamentado y que usen los criterios de manera explícita.
+:::
+
+## 2.5 DECISIÓN: ¿qué algoritmo de aleatorización usan y por qué?
+
+Antes de correr ningún modelo nulo, deben elegir el algoritmo de aleatorización y justificarlo. Usen los criterios de la sección 1.3 (¿qué pregunta ecológica quieren responder?) y los datos de su matriz (¿qué información está disponible?).
+
+**Opciones disponibles en R:**
+
+- `swap` o `quasiswap`: preserva riqueza de cada sitio y frecuencia de cada especie. Responde: *"¿Las especies co-ocurren más o menos de lo esperado, si cada sitio tiene su riqueza observada y cada especie su frecuencia observada?"*
+- `frequency`: preserva frecuencia de cada especie. Responde: *"¿La abundancia de cada especie varía entre sitios más de lo esperado, dada su frecuencia total?"*
+- `richness`: preserva riqueza de cada sitio. Responde: *"¿El ensamblaje de cada sitio es más extremo de lo esperado, dada su riqueza?"*
+- `r2dtable`: como `swap` pero más eficiente computacionalmente.
+
+**En el informe, respondan:**
+
+1.  ¿Qué algoritmo eligieron y por qué?
+2.  ¿Qué pregunta ecológica responde ese algoritmo?
+3.  ¿Qué información se preserva y qué información se rompe en ese algoritmo?
+4.  ¿Qué pasaría si usaran un algoritmo distinto? ¿La respuesta a la pregunta científica cambiaría?
+
+::: callout-note
+## La decisión no es técnica, es ecológica
+
+Elegir `swap` no es "más correcto" que elegir `frequency`. Cada uno responde a una hipótesis nula distinta y, por lo tanto, a una pregunta ecológica distinta. La elección debe estar guiada por la pregunta científica que quieren responder (ver 2.1) y por la información que tienen (ver 2.3). Justifiquen su elección con argumentos.
+:::
+
+## 2.10 Discusión y limitaciones
+
+**Preguntas finales (para el informe):**
+
+21. ¿Qué tipo de estructura (segregación, agregación, anidamiento) predomina en la comunidad de hormigas? ¿Es consistente entre altitudes?
+22. ¿Qué procesos ecológicos podrían explicar los patrones observados? (competencia, facilitación, filtros ambientales)
+23. ¿Qué limitaciones tiene el análisis? Menciona al menos tres.
+24. ¿Cómo mejorarías el diseño de muestreo para futuros estudios?
+25. ¿Cómo se relaciona este análisis con la conservación del matorral seco?
+
+------------------------------------------------------------------------
+
+# Rúbrica de evaluación
+
+**Total: 10 puntos.**
+
+| Criterio | Excelente (2 pts) | Aceptable (1 pt) | Insuficiente (0 pts) |
+|------------------|------------------|------------------|------------------|
+| **Parte 1: caso guiado (presencia/ausencia, abundancia, algoritmos)** | Completa correctamente ambos análisis, interpreta los resultados y discute los argumentos a favor y en contra de cada enfoque y de cada algoritmo. | Completa la mayoría, con errores menores o discusión superficial. | No completa o comete errores graves. |
+| **Parte 2: limpieza y matriz** | Limpia correctamente los datos, justifica las decisiones y construye las matrices de presencia/ausencia y abundancia. | Limpia con errores menores o justifica débilmente. | No limpia o construye las matrices incorrectamente. |
+| **Parte 2: elección del algoritmo y de la métrica** | Elige el algoritmo y la métrica de manera fundamentada, conectando con la pregunta científica y con la información disponible. | Elige con justificación débil o parcial. | No elige o elige sin justificar. |
+| **Parte 2: discusión de independencia** | Argumenta con al menos cuatro criterios, discute las consecuencias de la no independencia y propone mejoras. | Argumenta con dos o tres criterios o discute superficialmente. | No argumenta o argumenta mal. |
+| **Parte 2: respuesta a la pregunta científica** | Responde la pregunta con los resultados, conecta con la teoría y con la conservación. | Responde parcialmente. | No responde. |
+| **Script de R** | Comentado, reproducible y bien organizado. | Funcional pero poco comentado. | No funcional o ausente. |
+| **TOTAL** |  |  | **/10** |
+
+------------------------------------------------------------------------

@@ -1,6 +1,0 @@
-project:
-  type: default
-
-format:
-  revealjs:
-    css: presentaciones/presentacion.css

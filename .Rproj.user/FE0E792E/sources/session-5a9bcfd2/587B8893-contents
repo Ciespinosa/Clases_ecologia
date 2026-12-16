@@ -1,0 +1,4 @@
+# Caché y artefactos de Quarto
+.quarto/
+_site/
+*_files/

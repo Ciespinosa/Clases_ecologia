@@ -1,0 +1,673 @@
+---
+title: "Redes tróficas: quién come a quién y por qué importa"
+author: "Carlos Iván Espinosa"
+date: last-modified
+date-format: "DD/MM/YYYY"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    theme: cosmo
+    fig-cap-location: bottom
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## 1. Una pregunta desde Loja
+
+En el matorral seco de Catamayo, *Croton aff. wagneri* es un arbusto dominante. Sus flores son visitadas por abejas meliponas, sus hojas son comidas por insectos, y sus semillas son dispersadas por hormigas. Pero *Croton* también es comida por otros animales, y a su vez sirve de refugio para arañas que cazan a los insectos que se alimentan de él.
+
+Pregunta: si *Croton* desapareciera del matorral, ¿qué pasaría con las abejas, las hormigas, las arañas y los pájaros que dependen de él? ¿Se extinguirían todos, o algunos encontrarían otros recursos?
+
+Para responder, necesitamos entender quién come a quién y cómo esas relaciones forman una red trófica. En esta lectura veremos qué son las redes tróficas, cómo se construyen, qué métricas las describen y cómo se simulan las cascadas tróficas.
+
+## 2. ¿Qué es una red trófica?
+
+Una red trófica (o red alimentaria) es una representación de las relaciones de alimentación entre las especies de una comunidad. Cada especie es un nodo, y cada relación de consumo es un enlace (o arista) que va de la presa al depredador (o del depredador a la presa, según la convención).
+
+Diferencia entre cadena y red:
+
+- Cadena trófica: una secuencia lineal de quién come a quién (por ejemplo, planta → herbívoro → carnívoro → supercarnívoro).
+- Red trófica: el conjunto completo de cadenas interconectadas en una comunidad. Una red incluye muchas cadenas que se cruzan y ramifican.
+
+::: {.callout-note}
+## Cadena vs. red
+Una cadena trófica es una simplificación didáctica. En la naturaleza, las especies casi nunca dependen de una sola presa ni son comidas por un solo depredador. Las redes tróficas capturan esa complejidad.
+:::
+
+```{r fig-cadena-red, echo=FALSE, fig.align='center', out.width='100%', fig.height=4.5, fig.cap="Comparación entre una cadena trófica (izquierda) y una red trófica (derecha). Los colores indican el nivel trófico: productores (verde), herbívoros (azul), carnívoros (naranja) y supercarnívoro (violeta). Las flechas indican la dirección del flujo de energía (presa → depredador)."}
+library(ggplot2)
+library(patchwork)
+
+pal <- c("Producer" = "#2e7d32",
+         "Herbivore" = "#1976d2",
+         "Carnivore" = "#e65100",
+         "Supercarnivore" = "#6a1b9a")
+
+# ---- Panel izquierdo: cadena vertical ----
+chain_df <- data.frame(
+  x = 1,
+  y = c(1, 2.5, 4, 5.5),
+  label = c("Croton", "Grasshopper", "Microlophus", "Rupornis"),
+  level = c("Producer", "Herbivore", "Carnivore", "Supercarnivore")
+)
+
+chain_edges <- data.frame(
+  y = c(1, 2.5, 4),
+  yend = c(2.5, 4, 5.5)
+)
+chain_edges$x <- 1
+chain_edges$xend <- 1
+
+dy <- chain_edges$yend - chain_edges$y
+d <- abs(dy)
+offset <- 0.35
+chain_edges$y1 <- chain_edges$y + dy/d * offset
+chain_edges$y2 <- chain_edges$yend - dy/d * offset
+
+p_chain <- ggplot() +
+  geom_segment(data = chain_edges,
+               aes(x = x, y = y1, xend = xend, yend = y2),
+               arrow = arrow(length = unit(0.35, "cm"), type = "closed"),
+               linewidth = 1, color = "#666666") +
+  geom_label(data = chain_df,
+             aes(x = x, y = y, label = label, fill = level),
+             size = 3.5, color = "white",
+             label.padding = unit(0.3, "lines"),
+             label.r = unit(0.2, "lines")) +
+  scale_fill_manual(values = pal) +
+  xlim(0, 2) + ylim(0.5, 6.2) +
+  labs(title = "Cadena trófica", subtitle = "4 especies, 3 enlaces") +
+  theme_void() +
+  theme(plot.title = element_text(hjust = 0.5, size = 14),
+        plot.subtitle = element_text(hjust = 0.5, size = 10, color = "grey40"),
+        legend.position = "none")
+
+# ---- Panel derecho: red ----
+nodes <- data.frame(
+  label = c("Croton", "Vachellia", "Bursera", "Opuntia",
+            "Melipona", "Solenopsis", "Grasshopper", "Amazilia",
+            "Spider", "Microlophus", "Myiarchus",
+            "Rupornis"),
+  x = c(1, 2, 3, 4,
+        1, 2, 3, 4,
+        1.5, 2.5, 3.5,
+        2.5),
+  y = c(1, 1, 1, 1,
+        2, 2, 2, 2,
+        3, 3, 3,
+        4),
+  level = c("Producer", "Producer", "Producer", "Producer",
+            "Herbivore", "Herbivore", "Herbivore", "Herbivore",
+            "Carnivore", "Carnivore", "Carnivore",
+            "Supercarnivore")
+)
+
+edges <- data.frame(
+  from = c("Croton", "Croton", "Croton", "Croton",
+           "Vachellia", "Bursera", "Bursera", "Opuntia",
+           "Melipona", "Melipona", "Solenopsis", "Solenopsis",
+           "Grasshopper", "Grasshopper", "Grasshopper",
+           "Spider",
+           "Microlophus", "Myiarchus", "Amazilia"),
+  to = c("Melipona", "Solenopsis", "Grasshopper", "Amazilia",
+         "Grasshopper", "Solenopsis", "Grasshopper", "Solenopsis",
+         "Spider", "Myiarchus", "Spider", "Microlophus",
+         "Spider", "Microlophus", "Myiarchus",
+         "Myiarchus",
+         "Rupornis", "Rupornis", "Rupornis")
+)
+
+edges$x_start <- nodes$x[match(edges$from, nodes$label)]
+edges$y_start <- nodes$y[match(edges$from, nodes$label)]
+edges$x_end <- nodes$x[match(edges$to, nodes$label)]
+edges$y_end <- nodes$y[match(edges$to, nodes$label)]
+
+dx <- edges$x_end - edges$x_start
+dy <- edges$y_end - edges$y_start
+d <- sqrt(dx^2 + dy^2)
+offset <- 0.2
+
+edges$x1 <- edges$x_start + dx/d * offset
+edges$y1 <- edges$y_start + dy/d * offset
+edges$x2 <- edges$x_end - dx/d * offset
+edges$y2 <- edges$y_end - dy/d * offset
+
+p_web <- ggplot() +
+  geom_segment(data = edges,
+               aes(x = x1, y = y1, xend = x2, yend = y2),
+               arrow = arrow(length = unit(0.18, "cm"), type = "closed"),
+               color = "grey50", linewidth = 0.4) +
+  geom_label(data = nodes,
+             aes(x = x, y = y, label = label, fill = level),
+             size = 2.5, color = "white",
+             label.padding = unit(0.18, "lines"),
+             label.r = unit(0.15, "lines")) +
+  scale_fill_manual(values = pal) +
+  ylim(0.5, 4.6) +
+  labs(title = "Red trófica", subtitle = "12 especies, 19 enlaces") +
+  theme_void() +
+  theme(plot.title = element_text(hjust = 0.5, size = 14),
+        plot.subtitle = element_text(hjust = 0.5, size = 10, color = "grey40"),
+        legend.position = "none")
+
+p_chain + p_web + plot_layout(widths = c(1, 2.5))
+```
+
+## 3. Conceptos básicos
+
+### 3.1 Niveles tróficos
+
+Los niveles tróficos son las posiciones que ocupan las especies en la red, según su fuente principal de energía:
+
+- Nivel 1 (productores): plantas, algas, cianobacterias. Obtienen energía de la fotosíntesis.
+- Nivel 2 (herbívoros): animales que comen plantas.
+- Nivel 3 (carnívoros): animales que comen herbívoros.
+- Nivel 4 (supercarnívoros): animales que comen carnívoros.
+- Detritívoros y descomponedores: consumen materia orgánica muerta. Se consideran un nivel aparte.
+
+Ejemplo local (matorral seco de Catamayo):
+
+| Nivel | Especies |
+|---|---|
+| 1 (productores) | *Croton*, *Vachellia*, *Bursera*, *Opuntia* |
+| 2 (herbívoros) | Meliponas, hormigas, saltamontes, colibríes |
+| 3 (carnívoros) | Arañas, lagartijas, pájaros insectívoros |
+| 4 (supercarnívoros) | Halcón (*Rupornis magnirostris*) |
+
+### 3.2 Conectancia
+
+La conectancia (C) es la proporción de enlaces posibles que están realizados en la red:
+
+$$C = \frac{L}{S^2}$$
+
+Donde L es el número de enlaces y S es el número de especies.
+
+Interpretación:
+
+- Conectancia alta (C cercano a 1): muchas especies interactúan con muchas otras. Red densa.
+- Conectancia baja (C cercano a 0): pocas interacciones. Red dispersa.
+- En redes tróficas reales, C suele estar entre 0,03 y 0,3.
+
+Ejemplo: una red con 12 especies y 19 enlaces tiene C = 19/12² = 19/144 ≈ 0,13.
+
+### 3.3 Gremios y módulos
+
+Un gremio es un grupo de especies que explotan el mismo tipo de recurso de manera similar (por ejemplo, los colibríes que se alimentan de néctar). Un módulo es un subconjunto de especies que interactúan más entre sí que con el resto de la red.
+
+```{r fig-gremio-modulo, echo=FALSE, fig.align='center', out.width='100%', fig.height=4.5, fig.cap="Figura 2. Comparación entre un gremio (izquierda) y un módulo (derecha). Izquierda: tres gremios definidos por el recurso compartido (néctar, semillas, hojas); las especies del mismo color explotan el mismo recurso. Derecha: dos módulos (polinización y depredación) con enlaces internos densos (líneas oscuras) y enlaces entre módulos escasos (líneas grises discontinuas)."}
+library(ggplot2)
+library(patchwork)
+
+guild_nodes <- data.frame(
+  label = c("Néctar", "Semillas", "Hojas",
+            "Ocreatus", "Heliangelus", "Amazilia",
+            "Saltator", "Arremon",
+            "Grasshopper", "Caterpillar"),
+  x = c(1, 3, 5,
+        0.4, 1, 1.6,
+        2.5, 3.5,
+        4.4, 5.6),
+  y = c(1, 1, 1,
+        2.3, 2.7, 2.3,
+        2.4, 2.4,
+        2.4, 2.4),
+  tipo = c("Recurso", "Recurso", "Recurso",
+           "Gremio 1", "Gremio 1", "Gremio 1",
+           "Gremio 2", "Gremio 2",
+           "Gremio 3", "Gremio 3")
+)
+
+guild_edges <- data.frame(
+  from = c("Néctar", "Néctar", "Néctar",
+           "Semillas", "Semillas",
+           "Hojas", "Hojas"),
+  to = c("Ocreatus", "Heliangelus", "Amazilia",
+         "Saltator", "Arremon",
+         "Grasshopper", "Caterpillar")
+)
+
+guild_edges$x <- guild_nodes$x[match(guild_edges$from, guild_nodes$label)]
+guild_edges$y <- guild_nodes$y[match(guild_edges$from, guild_nodes$label)]
+guild_edges$xend <- guild_nodes$x[match(guild_edges$to, guild_nodes$label)]
+guild_edges$yend <- guild_nodes$y[match(guild_edges$to, guild_nodes$label)]
+
+dx <- guild_edges$xend - guild_edges$x
+dy <- guild_edges$yend - guild_edges$y
+d <- sqrt(dx^2 + dy^2)
+offset <- 0.18
+
+guild_edges$x1 <- guild_edges$x + dx/d * offset
+guild_edges$y1 <- guild_edges$y + dy/d * offset
+guild_edges$x2 <- guild_edges$xend - dx/d * offset
+guild_edges$y2 <- guild_edges$yend - dy/d * offset
+
+pal_guild <- c("Recurso" = "#2e7d32",
+               "Gremio 1" = "#1976d2",
+               "Gremio 2" = "#e65100",
+               "Gremio 3" = "#6a1b9a")
+
+p_guild <- ggplot() +
+  geom_segment(data = guild_edges,
+               aes(x = x1, y = y1, xend = x2, yend = y2),
+               arrow = arrow(length = unit(0.2, "cm"), type = "closed"),
+               color = "grey50", linewidth = 0.5) +
+  geom_label(data = guild_nodes,
+             aes(x = x, y = y, label = label, fill = tipo),
+             size = 2.8, color = "white",
+             label.padding = unit(0.2, "lines"),
+             label.r = unit(0.15, "lines")) +
+  scale_fill_manual(values = pal_guild) +
+  xlim(0, 6) + ylim(0.5, 3.2) +
+  labs(title = "Gremio",
+       subtitle = "Especies que explotan el mismo recurso") +
+  theme_void() +
+  theme(plot.title = element_text(hjust = 0.5, size = 14),
+        plot.subtitle = element_text(hjust = 0.5, size = 9, color = "grey40"),
+        legend.position = "none")
+
+mod_nodes <- data.frame(
+  label = c("Croton", "Melipona", "Amazilia", "Ocreatus",
+            "Grasshopper", "Spider", "Microlophus", "Myiarchus"),
+  x = c(1.5, 0.5, 1.5, 2.5,
+        4.5, 3.5, 4.5, 5.5),
+  y = c(1, 2, 2.5, 2,
+        1, 2, 2.5, 2),
+  modulo = c("Polinización", "Polinización", "Polinización", "Polinización",
+             "Depredación", "Depredación", "Depredación", "Depredación")
+)
+
+mod_edges <- data.frame(
+  from = c("Croton", "Croton", "Croton",
+           "Grasshopper", "Grasshopper", "Grasshopper", "Spider",
+           "Croton", "Melipona"),
+  to = c("Melipona", "Amazilia", "Ocreatus",
+         "Spider", "Microlophus", "Myiarchus", "Myiarchus",
+         "Grasshopper", "Spider")
+)
+
+mod_edges$x <- mod_nodes$x[match(mod_edges$from, mod_nodes$label)]
+mod_edges$y <- mod_nodes$y[match(mod_edges$from, mod_nodes$label)]
+mod_edges$xend <- mod_nodes$x[match(mod_edges$to, mod_nodes$label)]
+mod_edges$yend <- mod_nodes$y[match(mod_edges$to, mod_nodes$label)]
+
+mod_edges$tipo <- ifelse(
+  mod_nodes$modulo[match(mod_edges$from, mod_nodes$label)] ==
+    mod_nodes$modulo[match(mod_edges$to, mod_nodes$label)],
+  "Interno", "Puente"
+)
+
+dx <- mod_edges$xend - mod_edges$x
+dy <- mod_edges$yend - mod_edges$y
+d <- sqrt(dx^2 + dy^2)
+offset <- 0.18
+
+mod_edges$x1 <- mod_edges$x + dx/d * offset
+mod_edges$y1 <- mod_edges$y + dy/d * offset
+mod_edges$x2 <- mod_edges$xend - dx/d * offset
+mod_edges$y2 <- mod_edges$yend - dy/d * offset
+
+pal_mod <- c("Polinización" = "#2e7d32",
+             "Depredación" = "#c62828")
+
+p_module <- ggplot() +
+  geom_segment(data = mod_edges[mod_edges$tipo == "Interno", ],
+               aes(x = x1, y = y1, xend = x2, yend = y2),
+               arrow = arrow(length = unit(0.15, "cm"), type = "closed"),
+               color = "grey30", linewidth = 0.6) +
+  geom_segment(data = mod_edges[mod_edges$tipo == "Puente", ],
+               aes(x = x1, y = y1, xend = x2, yend = y2),
+               arrow = arrow(length = unit(0.15, "cm"), type = "closed"),
+               color = "grey65", linewidth = 0.4, linetype = "dashed") +
+  geom_label(data = mod_nodes,
+             aes(x = x, y = y, label = label, fill = modulo),
+             size = 2.8, color = "white",
+             label.padding = unit(0.2, "lines"),
+             label.r = unit(0.15, "lines")) +
+  scale_fill_manual(values = pal_mod) +
+  xlim(0, 6) + ylim(0.5, 3.2) +
+  labs(title = "Módulo",
+       subtitle = "Más interacciones dentro que entre módulos") +
+  theme_void() +
+  theme(plot.title = element_text(hjust = 0.5, size = 14),
+        plot.subtitle = element_text(hjust = 0.5, size = 9, color = "grey40"),
+        legend.position = "none")
+
+p_guild + p_module
+```
+
+Los conceptos de gremio y módulo se aplican a distintos tipos de redes, no solo a las redes tróficas. En una red de polinización (bipartita: plantas y polinizadores), un gremio podría ser el de los colibríes que visitan flores tubulares, y un módulo podría ser el conjunto de plantas y polinizadores que interactúan más entre sí que con el resto de la red. En una red trófica (tripartita: plantas, herbívoros y carnívoros), un gremio podría ser el de los herbívoros que comen hojas, y un módulo podría ser el conjunto de especies de un parche de hábitat que interactúan más entre sí que con las especies de otros parches.
+
+Ejemplo local: en el matorral seco de Catamayo, las abejas meliponas y las flores de *Croton* forman un módulo de polinización. Las arañas y los insectos que comen *Croton* forman un módulo de depredación. Los módulos pueden estar conectados por especies que participan en varios de ellos (por ejemplo, un pájaro que come insectos y también visita flores).
+
+### 3.4 Especies clave
+
+Una especie clave (keystone species) es una especie cuyo efecto sobre la comunidad es desproporcionado respecto a su abundancia. Si se elimina, la comunidad cambia drásticamente.
+
+Ejemplo local: *Croton aff. wagneri* es una especie clave porque:
+
+- Genera microambientes que facilitan el establecimiento de otras plantas.
+- Provee néctar y polen a polinizadores.
+- Sirve de refugio a insectos y arañas.
+- Sus semillas son dispersadas por hormigas.
+
+Si *Croton* desapareciera, muchas especies perderían recursos y refugio, y la comunidad cambiaría.
+
+## 4. ¿Cómo se construye una red trófica?
+
+Hay varias formas de construir una red trófica:
+
+- Observación directa: registrar quién come a quién en el campo.
+- Contenido estomacal: analizar lo que hay en el estómago de los depredadores.
+- Isótopos estables: medir la proporción de isótopos (δ¹³C, δ¹⁵N) en los tejidos para inferir la posición trófica.
+- Literatura: usar redes publicadas para especies similares.
+- Modelos: predecir enlaces a partir de rasgos funcionales (tamaño, hábitat, dieta conocida).
+
+::: {.callout-note}
+## Los enlaces no siempre son fáciles de observar
+En la naturaleza, muchas interacciones son raras o difíciles de observar. Por eso, las redes tróficas suelen ser incompletas: es posible que falten enlaces que existen pero no se han registrado. Eso es una limitación importante.
+:::
+
+### 4.1 La matriz de adyacencia
+
+Una red trófica se puede representar como una matriz de adyacencia A, donde:
+
+- A_ij = 1 si la especie i come a la especie j (o si j es presa de i).
+- A_ij = 0 en caso contrario.
+
+Ejemplo con la red del matorral seco de Catamayo:
+
+| Depredador \ Presa | Croton | Vachellia | Bursera | Opuntia | Melipona | Solenopsis | Grasshopper | Amazilia | Spider | Microlophus | Myiarchus | Rupornis |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Melipona | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Solenopsis | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Grasshopper | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Amazilia | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Spider | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| Microlophus | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| Myiarchus | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 0 | 0 | 0 |
+| Rupornis | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 1 | 0 |
+
+Cada fila es un depredador; cada columna es una presa. Un 1 indica que el depredador come a la presa.
+
+::: {.callout-tip}
+## Paso 1 para el estudiante
+Con la matriz anterior, respondan:
+
+1. ¿Cuántas especies hay en total? ¿Cuántos enlaces?
+2. ¿Cuál es la conectancia?
+3. ¿Qué especie es comida por más depredadores? ¿Qué especie come a más presas?
+:::
+
+## 5. Métricas de redes tróficas
+
+### 5.1 Tipos de redes según el número de conjuntos de nodos
+
+Antes de calcular métricas, conviene aclarar que las redes ecológicas pueden tener distinto número de conjuntos de nodos (o "niveles"):
+
+- Red unipartita: un solo conjunto de nodos. Por ejemplo, una red de competencia entre especies de hormigas, donde todos los nodos son especies y los enlaces indican competencia.
+- Red bipartita: dos conjuntos de nodos. Por ejemplo, una red de polinización, donde un conjunto son las plantas y el otro los polinizadores. Los enlaces solo van de un conjunto al otro.
+- Red tripartita: tres conjuntos de nodos. Por ejemplo, una red trófica con plantas, herbívoros y carnívoros. Los enlaces van de un nivel al siguiente.
+
+El tipo de red determina qué métricas se pueden calcular y cómo se interpretan. Por ejemplo, el grado de entrada y el grado de salida solo tienen sentido en redes dirigidas (como las tróficas), mientras que en redes no dirigidas (como las de polinización) solo se habla de grado (número de enlaces).
+
+### 5.2 Conectancia
+
+La conectancia (C) es la proporción de enlaces posibles que están realizados en la red:
+
+$$C = \frac{L}{S^2}$$
+
+Donde L es el número de enlaces y S es el número de especies.
+
+Interpretación:
+
+- Conectancia alta (C cercano a 1): muchas especies interactúan con muchas otras. Red densa.
+- Conectancia baja (C cercano a 0): pocas interacciones. Red dispersa.
+- En redes tróficas reales, C suele estar entre 0,03 y 0,3.
+
+Ejemplo: una red con 12 especies y 19 enlaces tiene C = 19/12² = 19/144 ≈ 0,13.
+
+### 5.3 Grado
+
+El grado de una especie es el número de enlaces que tiene. En redes dirigidas (como las tróficas) se distingue entre:
+
+- Grado de entrada (in-degree): número de depredadores que la comen.
+- Grado de salida (out-degree): número de presas que come.
+
+En redes no dirigidas (como las de polinización), solo se habla de grado: el número de enlaces que tiene la especie, sin distinguir dirección.
+
+Ejemplo en la red trófica del matorral seco: *Croton* tiene grado de entrada = 4 (Melipona, Solenopsis, Grasshopper, Amazilia) y grado de salida = 0 (es una planta). El halcón *Rupornis* tiene grado de entrada = 0 (nadie lo come) y grado de salida = 3 (Microlophus, Myiarchus, Amazilia).
+
+### 5.4 Anidamiento
+
+El anidamiento es un patrón en el que las especies especialistas interactúan con un subconjunto de las especies con las que interactúan las generalistas. En una red de polinización, por ejemplo, una planta rara visitada por un solo polinizador forma parte del subconjunto de polinizadores que también visitan las plantas comunes. Es decir, las interacciones de las especialistas están "anidadas" dentro de las interacciones de las generalistas.
+
+Se mide con el índice NODF (Nestedness based on Overlap and Decreasing Fill).
+
+Interpretación:
+
+- NODF alto: la red está anidada. Las especies especialistas usan un subconjunto de los recursos de las generalistas.
+- NODF bajo: la red no está anidada. Las especies especialistas y generalistas usan recursos distintos.
+
+Ejemplo: si una planta rara es visitada solo por el colibrí *Ocreatus*, y *Ocreatus* también visita las plantas comunes, la red es anidada. Si la planta rara es visitada por un polinizador que no visita ninguna planta común, la red no es anidada.
+
+### 5.5 Modularidad
+
+La modularidad mide si la red se divide en grupos (módulos) de especies que interactúan más entre sí que con el resto de la red. Se mide con el índice Q.
+
+Interpretación:
+
+- Modularidad alta (Q alto): la red tiene grupos bien definidos (por ejemplo, un módulo de polinizadores de flores tubulares y otro de polinizadores de flores abiertas).
+- Modularidad baja (Q bajo): la red es homogénea, sin grupos claros.
+
+Ejemplo: en una red de polinización, un módulo podría estar formado por colibríes de pico largo y flores tubulares, y otro por abejas de lengua corta y flores abiertas. Si las interacciones entre módulos son escasas, la modularidad es alta.
+
+### 5.6 Estabilidad y conectancia
+
+Un tema clásico en ecología teórica es la relación entre conectancia y estabilidad. Robert May (1972) demostró que, en modelos lineales, las redes más conectadas son menos estables (más propensas a oscilaciones y extinciones). Pero McCann (2000) mostró que, en modelos no lineales con interacciones débiles, las redes más conectadas pueden ser más estables.
+
+::: {.callout-note}
+## La paradoja de la estabilidad
+La relación entre conectancia y estabilidad depende del tipo de modelo y de las interacciones. No hay una respuesta única. Las redes reales suelen tener conectancias intermedias (~0,1–0,2), lo que sugiere un balance entre estabilidad y complejidad.
+:::
+
+::: {.callout-tip}
+## Paso 2 para el estudiante
+Con la matriz anterior, respondan:
+
+1. Calcula el grado de entrada y salida de cada especie.
+2. ¿Qué especie tiene el mayor grado de salida? ¿Y el mayor grado de entrada?
+3. ¿Qué especies podrían ser consideradas "clave" por su grado?
+:::
+
+## 6. Cascadas tróficas
+
+Una cascada trófica es el efecto indirecto que produce un cambio en una especie sobre otras especies de la red. Por ejemplo, si un depredador superior desaparece, sus presas aumentan, y eso puede reducir a los herbívoros, y eso puede aumentar a las plantas.
+
+### 6.1 Cascada clásica de tres niveles
+
+Considera una cadena de tres niveles:
+
+- Nivel 1: plantas.
+- Nivel 2: herbívoros.
+- Nivel 3: carnívoros.
+
+Si se elimina el carnívoro:
+
+1. Los herbívoros aumentan (no tienen depredador).
+2. Las plantas disminuyen (son comidas por más herbívoros).
+
+Si se elimina el herbívoro:
+
+1. Las plantas aumentan (no son comidas).
+2. Los carnívoros disminuyen (no tienen presa).
+
+Ejemplo local: si el halcón *Rupornis* desapareciera del matorral seco, los pájaros insectívoros (*Myiarchus*) y las lagartijas (*Microlophus*) aumentarían, los insectos (Grasshopper, Melipona) disminuirían, y las plantas (*Croton*, *Vachellia*) aumentarían.
+
+### 6.2 Cascadas de cuatro niveles
+
+En una cadena de cuatro niveles (plantas → herbívoros → carnívoros → supercarnívoros):
+
+- Si se elimina el supercarnívoro: los carnívoros aumentan, los herbívoros disminuyen, las plantas aumentan.
+- El efecto sobre las plantas es el mismo que si se eliminara el carnívoro en una cadena de tres niveles.
+
+::: {.callout-note}
+## El efecto cascada depende de la longitud de la cadena
+Las cascadas tróficas pueden ser más fuertes o más débiles según la longitud de la cadena, la presencia de especies generalistas y la fuerza de las interacciones. En redes complejas, las cascadas son más difíciles de predecir.
+:::
+
+### 6.3 Cómo simular una cascada
+
+Una forma sencilla de simular una cascada es:
+
+1. Eliminar una especie de la red.
+2. Contar cuántas especies se extinguen secundariamente (las que pierden todas sus presas).
+3. Repetir el proceso hasta que no haya más extinciones.
+4. Comparar el número de extinciones secundarias entre distintas especies eliminadas.
+
+Las especies cuya eliminación causa más extinciones secundarias son candidatas a ser especies clave.
+
+::: {.callout-tip}
+## Paso 3 para el estudiante
+Con la matriz anterior, respondan:
+
+1. Si se elimina *Croton*, ¿cuántas especies se extinguen secundariamente?
+2. Si se elimina *Vachellia*, ¿cuántas especies se extinguen secundariamente? ¿Por qué?
+3. ¿Qué especie es más "clave" según este criterio?
+:::
+
+## 7. Aplicación local: la red trófica del matorral seco de Catamayo
+
+En el matorral seco de Catamayo, la red trófica está dominada por *Croton aff. wagneri*, una especie que:
+
+- Provee néctar y polen a abejas meliponas y colibríes.
+- Sirve de alimento a insectos herbívoros (saltamontes, hormigas).
+- Genera microambientes que favorecen a otras plantas.
+- Sirve de refugio a arañas y otros depredadores.
+
+Pregunta ecológica: ¿qué pasaría si *Croton* desapareciera? ¿Cuántas especies se verían afectadas?
+
+Respuesta esperada: *Croton* es una especie clave. Su eliminación afectaría a los polinizadores (Melipona, Amazilia), a los herbívoros (Solenopsis, Grasshopper) y, en cascada, a los depredadores (Spider, Microlophus, Myiarchus, Rupornis). La red perdería conectividad y muchas especies se extinguirían localmente.
+
+### 7.1 Código R para la red local
+
+A continuación, el código para construir la matriz, calcular métricas y simular cascadas.
+
+```{r, echo=TRUE, message=FALSE, warning=FALSE}
+# Especies de la red
+sp <- c("Croton", "Vachellia", "Bursera", "Opuntia",
+        "Melipona", "Solenopsis", "Grasshopper", "Amazilia",
+        "Spider", "Microlophus", "Myiarchus", "Rupornis")
+
+# Matriz de adyacencia (depredador en fila, presa en columna)
+A <- matrix(0, 12, 12, dimnames = list(sp, sp))
+A["Melipona", "Croton"] <- 1
+A["Solenopsis", c("Croton", "Bursera", "Opuntia")] <- 1
+A["Grasshopper", c("Croton", "Vachellia", "Bursera")] <- 1
+A["Amazilia", "Croton"] <- 1
+A["Spider", c("Melipona", "Solenopsis", "Grasshopper")] <- 1
+A["Microlophus", c("Solenopsis", "Grasshopper")] <- 1
+A["Myiarchus", c("Melipona", "Spider", "Grasshopper")] <- 1
+A["Rupornis", c("Microlophus", "Myiarchus", "Amazilia")] <- 1
+
+# Conectancia
+L <- sum(A)
+S <- nrow(A)
+C <- L / S^2
+cat("Especies:", S, "\n")
+cat("Enlaces:", L, "\n")
+cat("Conectancia:", round(C, 3), "\n")
+
+# Grado de entrada y salida
+in_degree <- colSums(A)
+out_degree <- rowSums(A)
+data.frame(especie = sp, in_degree, out_degree)
+```
+
+```{r, echo=TRUE, message=FALSE, warning=FALSE}
+# Simulación de cascada: eliminar cada especie y contar extinciones secundarias
+cascade <- function(A) {
+  S <- nrow(A)
+  is_consumer <- rowSums(A) > 0
+  results <- numeric(S)
+  for (k in 1:S) {
+    alive <- rep(TRUE, S)
+    alive[k] <- FALSE
+    changed <- TRUE
+    while (changed) {
+      changed <- FALSE
+      for (i in 1:S) {
+        if (alive[i] && is_consumer[i]) {
+          if (!any(A[i, ] == 1 & alive)) {
+            alive[i] <- FALSE
+            changed <- TRUE
+          }
+        }
+      }
+    }
+    results[k] <- sum(!alive) - 1
+  }
+  results
+}
+
+cascade_results <- cascade(A)
+names(cascade_results) <- sp
+sort(cascade_results, decreasing = TRUE)
+```
+
+Resultado esperado: *Croton* es la especie cuya eliminación causa más extinciones secundarias (2: Melipona y Amazilia). El halcón *Rupornis* no causa extinciones secundarias (nadie depende de él como presa). Esa diferencia es clave para entender qué especies son "clave".
+
+::: {.callout-note}
+## ¿Qué nos dice este resultado?
+*Croton* es una especie clave porque su eliminación afecta a varias especies. El halcón, en cambio, es un depredador superior que no es comida por nadie en esta red, por lo que su eliminación no causa extinciones secundarias (aunque sí podría cambiar la abundancia de sus presas). La "clave" depende de la posición en la red, no solo de la abundancia.
+:::
+
+## 8. Limitaciones y aplicaciones en conservación
+
+Las redes tróficas son una herramienta poderosa, pero tienen limitaciones:
+
+1. Incompletitud: es difícil registrar todos los enlaces de una red real.
+2. Variación temporal: la red cambia entre estaciones y años.
+3. Variación espacial: la red cambia entre sitios.
+4. Agregación de especies: a menudo se agrupan especies en "gremios" o "morfoespecies", lo que pierde resolución.
+5. Estática: las redes no capturan cambios en la fuerza de las interacciones.
+
+Aplicaciones en conservación:
+
+- Identificar especies clave que deben protegerse prioritariamente.
+- Predecir cascadas tróficas tras la extinción o introducción de especies.
+- Evaluar la robustez de la comunidad ante perturbaciones.
+- Diseñar estrategias de restauración que consideren las interacciones.
+
+## 9. Síntesis y puente
+
+Una red trófica representa las relaciones de alimentación en una comunidad. Se construye como una matriz de adyacencia y se describe con métricas como la conectancia, el grado, el anidamiento y la modularidad. Las cascadas tróficas son efectos indirectos que se propagan por la red cuando una especie cambia. Las especies clave son aquellas cuya eliminación causa un efecto desproporcionado en la comunidad.
+
+En la próxima clase veremos cómo las redes tróficas se relacionan con la estructura de la comunidad y con la diversidad.
+
+Pregunta final: ¿qué especie de Loja te parece más "clave" en su comunidad? ¿Por qué?
+
+## 10. Para profundizar
+
+- Begon, M., Harper, J. L., & Townsend, C. R. (2006). *Ecology: From Individuals to Ecosystems*. Blackwell. Capítulo 9.
+- Morin, P. J. (2011). *Community Ecology*. 2nd ed. Wiley-Blackwell. Capítulo 5.
+- May, R. M. (1972). Will a large complex system be stable? *Nature*, 238, 413–414.
+- McCann, K. S. (2000). The diversity-stability debate. *Nature*, 405, 228–233.
+
+## 11. Preguntas de comprensión
+
+1. ¿Cuál es la diferencia entre una cadena trófica y una red trófica?
+2. ¿Qué es un nivel trófico? Da un ejemplo local de cada nivel.
+3. ¿Qué es la conectancia? ¿Cómo se calcula?
+4. ¿Qué es el grado de entrada y el grado de salida? Da un ejemplo local.
+5. ¿Qué es el anidamiento en redes tróficas? ¿Cómo se mide?
+6. ¿Qué es la modularidad? ¿Por qué es importante?
+7. ¿Qué es una cascada trófica? Da un ejemplo local.
+8. ¿Qué es una especie clave? ¿Cómo se identifica en una red trófica?
+9. ¿Cómo se simula una cascada trófica? ¿Qué mide el número de extinciones secundarias?
+10. ¿Qué limitaciones tienen las redes tróficas? Menciona al menos tres.
+11. ¿Cómo se relaciona la conectancia con la estabilidad? Explica las dos posiciones (May vs. McCann).
+12. ¿Cómo se relaciona la red trófica del matorral seco con la conservación de *Croton*?
+13. ¿Qué tipos de redes existen según el número de conjuntos de nodos (unipartita, bipartita, tripartita)? Da un ejemplo de cada una.
