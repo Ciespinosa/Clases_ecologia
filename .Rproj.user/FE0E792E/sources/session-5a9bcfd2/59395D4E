@@ -3,7 +3,7 @@
     "path": "~/GitHub/Clases_ecologia/lecturas/7_Relaciones/Relaciones_especies.qmd",
     "project_path": "lecturas/7_Relaciones/Relaciones_especies.qmd",
     "type": "quarto_markdown",
-    "hash": "1177794130",
+    "hash": "3438183554",
     "contents": "",
     "dirty": false,
     "created": 1797441129078.0,
@@ -19,14 +19,14 @@
         "scrollLine": "19",
         "docOutlineVisible": "1",
         "rmdVisualCollapsedChunks": "",
-        "rmdVisualModeLocation": "22086:12636.36328125"
+        "rmdVisualModeLocation": "1125:410.9090881347656"
     },
     "folds": "",
-    "lastKnownWriteTime": 1797548166,
+    "lastKnownWriteTime": 1797548471,
     "encoding": "UTF-8",
     "collab_server": "",
     "source_window": "",
-    "last_content_update": 1797548166465,
+    "last_content_update": 1797548471879,
     "read_only": false,
     "read_only_alternatives": []
 }
