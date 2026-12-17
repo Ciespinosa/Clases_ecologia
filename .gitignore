@@ -4,3 +4,6 @@ _site/
 *_files/
 /.quarto/
 **/*.quarto_ipynb
+# Permitir que Quarto suba sus librerías
+!**/site_libs/
+!**/site_libs/**
