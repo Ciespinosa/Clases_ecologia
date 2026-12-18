@@ -382,7 +382,7 @@ Para responderla, deben:
 
 ## 2.2 Cargar y limpiar los datos
 
-El archivo [dta.Ant.xlsx]("/dta.Ant.xlsx") contiene los registros de hormigas en 6 parcelas (plots), 2 meses (noviembre y diciembre de 2013), con 9 trampas por parcela.
+El archivo [dta.Ant.xlsx](dta.Ant.xlsx) contiene los registros de hormigas en 6 parcelas (plots), 2 meses (noviembre y diciembre de 2013), con 9 trampas por parcela.
 
 ```{r, echo=TRUE, message=FALSE, warning=FALSE}
 library(readxl)
